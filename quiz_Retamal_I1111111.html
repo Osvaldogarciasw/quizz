@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Quiz I11 — Emerson Retamal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<style>
+/* Fallback fonts mientras cargan las externas */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  background: #0e0e0e; min-height: 100vh;
+  font-family: 'Rajdhani', 'Arial Narrow', Arial, sans-serif;
+  color: #e0e0e0; padding: 0 0 60px;
+}
+.header { background: linear-gradient(180deg,#141414 0%,#0e0e0e 100%); border-bottom:1px solid #222; padding:20px 20px 16px; text-align:center; }
+.eyebrow { font-family:'Oswald','Arial Narrow',Arial,sans-serif; font-size:10px; color:#f0c040; opacity:.8; text-transform:uppercase; letter-spacing:2px; margin-bottom:2px; }
+.interrogador { font-family:'Oswald','Arial Narrow',Arial,sans-serif; font-size:11px; color:#aaa; margin-bottom:6px; }
+.title-rev { font-family:'Bebas Neue','Impact','Arial Narrow',sans-serif; font-size:42px; letter-spacing:3px; background:linear-gradient(135deg,#ffe580,#c8922a,#f0c040); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; }
+.subtitle { font-family:'Oswald','Arial Narrow',Arial,sans-serif; font-size:13px; color:#aaa; margin-top:2px; }
+.tag-errores { display:inline-block; margin-top:8px; background:#7a0a1e; border:1px solid #cc1a30; color:#ff6080; font-family:'Rajdhani','Arial Narrow',Arial,sans-serif; font-size:12px; font-weight:600; padding:4px 12px; border-radius:20px; }
+.progress-wrap { padding:14px 20px 0; max-width:560px; margin:0 auto; }
+.progress-top { display:-webkit-box; display:-webkit-flex; display:flex; -webkit-justify-content:space-between; justify-content:space-between; -webkit-align-items:center; align-items:center; margin-bottom:6px; }
+.progress-label { font-family:'Oswald','Arial Narrow',Arial,sans-serif; font-size:11px; color:#aaa; text-transform:uppercase; letter-spacing:1px; }
+.progress-counter { font-family:'Bebas Neue','Impact',sans-serif; font-size:20px; color:#f0c040; }
+.progress-track { width:100%; height:6px; background:rgba(255,255,255,.06); border-radius:3px; overflow:hidden; }
+.progress-fill { height:100%; background:linear-gradient(90deg,#1a6aaa,#f0c040); border-radius:3px; -webkit-transition:width .4s ease; transition:width .4s ease; }
+.timer-wrap { text-align:center; padding:10px 20px 0; max-width:560px; margin:0 auto; }
+.timer-circle { display:-webkit-inline-box; display:-webkit-inline-flex; display:inline-flex; -webkit-align-items:center; align-items:center; -webkit-justify-content:center; justify-content:center; width:52px; height:52px; border-radius:50%; border:3px solid #1a6aaa; font-family:'Bebas Neue','Impact',sans-serif; font-size:26px; color:#7dd4fc; -webkit-transition:border-color .3s,color .3s; transition:border-color .3s,color .3s; }
+.timer-circle.warning { border-color:#c8922a; color:#f0c040; }
+.timer-circle.danger  { border-color:#cc1a30; color:#ff6080; }
+.timer-bar-track { width:100%; height:4px; background:rgba(255,255,255,.06); border-radius:2px; overflow:hidden; margin-top:6px; }
+.timer-bar-fill { height:100%; background-color:#1a6aaa; border-radius:2px; -webkit-transition:width 1s linear; transition:width 1s linear; }
+.question-wrap { max-width:560px; margin:16px auto 0; padding:0 16px; }
+.q-card { background:#181818; border:1px solid #2a2a2a; border-radius:14px; padding:18px; }
+.q-meta { font-family:'Oswald','Arial Narrow',Arial,sans-serif; font-size:10px; color:#f0c040; opacity:.75; letter-spacing:1px; margin-bottom:8px; }
+.q-text { font-family:'Rajdhani','Arial Narrow',Arial,sans-serif; font-size:17px; font-weight:600; color:#f0f0f0; line-height:1.4; margin-bottom:16px; }
+.option-btn { -webkit-appearance:none; appearance:none; width:100%; text-align:left; background:rgba(255,255,255,.04); border:1.5px solid #333; border-radius:10px; padding:13px 14px; margin-bottom:8px; cursor:pointer; font-family:'Rajdhani','Arial Narrow',Arial,sans-serif; font-size:15px; font-weight:600; color:#ccc; -webkit-transition:background-color .2s,border-color .2s; transition:background-color .2s,border-color .2s; position:relative; min-height:44px; display:-webkit-box; display:-webkit-flex; display:flex; -webkit-align-items:center; align-items:center; }
+.option-btn:disabled { cursor:not-allowed; opacity:.85; pointer-events:none; }
+.option-btn .opt-letter { font-family:'Bebas Neue','Impact',sans-serif; font-size:16px; color:#f0c040; min-width:18px; -webkit-flex-shrink:0; flex-shrink:0; margin-right:10px; }
+.option-btn .opt-text { -webkit-flex:1; flex:1; padding-right:24px; }
+.option-btn .opt-icon { position:absolute; right:14px; top:50%; -webkit-transform:translateY(-50%); transform:translateY(-50%); font-size:16px; opacity:0; -webkit-transition:opacity .2s; transition:opacity .2s; }
+.option-btn.correct { background:rgba(40,180,80,.15); border-color:#28b450; color:#7eeea0; }
+.option-btn.correct .opt-icon { opacity:1; }
+.option-btn.wrong   { background:rgba(255,74,110,.12); border-color:#ff4a6e; color:#ff9aaa; }
+.option-btn.wrong .opt-icon { opacity:1; }
+.option-btn.reveal  { background:rgba(40,180,80,.08); border-color:rgba(40,180,80,.4); }
+.feedback-box { background:#101010; border:1px solid #333; border-radius:10px; padding:12px 14px; margin-top:10px; display:none; font-family:'Rajdhani','Arial Narrow',Arial,sans-serif; font-size:14px; color:#ccc; line-height:1.5; }
+.feedback-box.show { display:block; }
+.feedback-box strong { color:#f0c040; }
+.retry-msg { text-align:center; margin-top:8px; padding:8px; font-family:'Rajdhani','Arial Narrow',Arial,sans-serif; font-size:14px; font-weight:700; color:#ff9aaa; display:none; }
+.retry-msg.show { display:block; }
+.nav-wrap { max-width:560px; margin:14px auto 0; padding:0 16px; }
+.nav-btn { -webkit-appearance:none; appearance:none; background:linear-gradient(135deg,#1a6aaa,#0a4a7a); color:#e8f4ff; font-family:'Bebas Neue','Impact',sans-serif; font-size:18px; letter-spacing:2px; border-radius:10px; min-height:44px; display:none; width:100%; border:none; cursor:pointer; padding:10px; }
+.nav-btn.visible { display:block; }
+.big-emoji { position:fixed; top:50%; left:50%; -webkit-transform:translate(-50%,-50%) scale(0); transform:translate(-50%,-50%) scale(0); opacity:0; font-size:110px; z-index:998; pointer-events:none; -webkit-transition:none; transition:none; }
+.big-emoji.pop  { -webkit-transform:translate(-50%,-50%) scale(1); transform:translate(-50%,-50%) scale(1); opacity:1; -webkit-transition:all .15s ease; transition:all .15s ease; }
+.big-emoji.fade { -webkit-transform:translate(-50%,-50%) scale(1.6); transform:translate(-50%,-50%) scale(1.6); opacity:0; -webkit-transition:all .4s ease; transition:all .4s ease; }
+.reset-overlay { position:fixed; top:0; right:0; bottom:0; left:0; background:rgba(0,0,0,.92); display:-webkit-box; display:-webkit-flex; display:flex; -webkit-align-items:center; align-items:center; -webkit-justify-content:center; justify-content:center; -webkit-flex-direction:column; flex-direction:column; z-index:999; text-align:center; padding:20px; visibility:hidden; pointer-events:none; }
+.reset-overlay.show { visibility:visible; pointer-events:auto; }
+.reset-title { font-family:'Bebas Neue','Impact',sans-serif; font-size:52px; color:#ff4a6e; margin-bottom:8px; }
+.reset-sub { font-family:'Oswald','Arial Narrow',Arial,sans-serif; font-size:18px; color:#aaa; margin-bottom:20px; }
+.reset-bar-track { width:260px; height:8px; background:rgba(255,255,255,.1); border-radius:4px; overflow:hidden; }
+.reset-bar-fill { height:100%; background-color:#ff4a6e; border-radius:4px; width:0%; }
+.results-wrap { max-width:560px; margin:30px auto; padding:0 16px; display:none; text-align:center; }
+.results-wrap.show { display:block; }
+.result-stars { font-size:38px; color:#f5c400; margin-bottom:6px; }
+.result-score { font-family:'Bebas Neue','Impact',sans-serif; font-size:56px; color:#f0c040; line-height:1; }
+.result-label { font-family:'Oswald','Arial Narrow',Arial,sans-serif; font-size:14px; color:#aaa; margin-bottom:18px; }
+.result-detail { background:#181818; border-radius:12px; padding:14px; margin-bottom:14px; text-align:left; }
+.result-row { display:-webkit-box; display:-webkit-flex; display:flex; -webkit-align-items:flex-start; align-items:flex-start; padding:6px 0; border-bottom:1px solid #222; font-family:'Rajdhani','Arial Narrow',Arial,sans-serif; font-size:13px; color:#bbb; }
+.result-row:last-child { border-bottom:none; }
+.result-row .ri { -webkit-flex-shrink:0; flex-shrink:0; font-size:15px; margin-right:8px; }
+.result-row .rm { font-size:10px; color:#f0c040; font-family:'Oswald','Arial Narrow',Arial,sans-serif; }
+.btn-wa { -webkit-appearance:none; appearance:none; background:#25a244; color:#fff; font-family:'Bebas Neue','Impact',sans-serif; font-size:18px; letter-spacing:2px; border-radius:10px; min-height:44px; border:none; cursor:pointer; width:100%; padding:10px; margin-bottom:10px; }
+.btn-retry { -webkit-appearance:none; appearance:none; background:#1a1a1a; color:#f0c040; border:1px solid #444; font-family:'Bebas Neue','Impact',sans-serif; font-size:16px; letter-spacing:2px; border-radius:10px; min-height:44px; width:100%; padding:10px; cursor:pointer; }
+@media (max-width:760px) { .title-rev { font-size:34px; } .q-text { font-size:15px; } .option-btn { font-size:14px; } }
+@media (hover:none) { .option-btn:hover { background:rgba(255,255,255,.04); border-color:#333; color:#ccc; } }
+</style>
+<!-- Fuentes externas cargadas de forma no bloqueante -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Oswald:wght@400;600;700&family=Rajdhani:wght@400;600;700&display=swap" media="print" onload="this.media='all'">
+</head>
+<body>
+
+<div class="header">
+  <div class="eyebrow">Programa Examen de Grado</div>
+  <div class="interrogador">Osvaldo García · Interrogador</div>
+  <div class="title-rev">QUIZ DERECHO</div>
+  <div class="subtitle">Emerson Retamal · Interrogación N° 11</div>
+  <div class="tag-errores">⚠ 4 preguntas · errores de sesión</div>
+</div>
+
+<div class="progress-wrap">
+  <div class="progress-top">
+    <span class="progress-label">Progreso</span>
+    <span class="progress-counter" id="prog-counter">1 / 4</span>
+  </div>
+  <div class="progress-track">
+    <div class="progress-fill" id="prog-fill" style="width:0%"></div>
+  </div>
+</div>
+
+<div class="timer-wrap">
+  <div class="timer-circle" id="timer-display">30</div>
+  <div class="timer-bar-track">
+    <div class="timer-bar-fill" id="timer-bar" style="width:100%"></div>
+  </div>
+</div>
+
+<div class="question-wrap">
+  <div class="q-card">
+    <div class="q-meta" id="q-meta">PREGUNTA 1 DE 4</div>
+    <div class="q-text" id="q-text"></div>
+    <div id="options-container"></div>
+    <div class="feedback-box" id="feedback-box"></div>
+    <div class="retry-msg" id="retry-msg">¡Inténtalo de nuevo!</div>
+  </div>
+</div>
+
+<div class="nav-wrap">
+  <button class="nav-btn" id="nav-btn" type="button">SIGUIENTE →</button>
+</div>
+
+<div class="results-wrap" id="results-wrap">
+  <div class="result-stars" id="result-stars"></div>
+  <div class="result-score" id="result-score"></div>
+  <div class="result-label" id="result-label"></div>
+  <div class="result-detail" id="result-detail"></div>
+  <button class="btn-wa" id="btn-wa" type="button">📲 Compartir por WhatsApp</button>
+  <button class="btn-retry" id="btn-retry" type="button">↺ REINTENTAR</button>
+</div>
+
+<div class="big-emoji" id="big-emoji"></div>
+
+<div class="reset-overlay" id="reset-overlay">
+  <div class="reset-title">2 ERRORES</div>
+  <div class="reset-sub">¡A empezar de nuevo!</div>
+  <div class="reset-bar-track">
+    <div class="reset-bar-fill" id="reset-bar"></div>
+  </div>
+</div>
+
+<script>
+var questions = [
+  {
+    q: "Según el art. 1861 CC, si el vendedor conocía los vicios redhibitorios de la cosa vendida (mala fe), ¿qué acción adicional tiene el comprador además de la acción redhibitoria o quanti minoris?",
+    opts: [
+      "Acción de indemnización de perjuicios",
+      "Acción de nulidad relativa del contrato",
+      "Acción de resolución con restitución de frutos",
+      "Acción de enriquecimiento sin causa"
+    ],
+    correct: 0,
+    feedback: "<strong>Art. 1861 CC:</strong> Si el vendedor conocía los vicios y no los declaró, el comprador tiene derecho, además de las acciones redhibitoria y quanti minoris, a la <strong>indemnización de perjuicios</strong>. La mala fe del vendedor agrava su responsabilidad, pues pasa de una responsabilidad objetiva a una que incluye el resarcimiento de todos los daños causados al comprador."
+  },
+  {
+    q: "En el arrendamiento de inmuebles urbanos regido por la Ley N° 18.101, ¿con cuánto tiempo de anticipación debe el arrendador dar aviso de desahucio al arrendatario?",
+    opts: [
+      "2 meses de anticipación",
+      "1 mes de anticipación",
+      "3 meses de anticipación",
+      "6 meses de anticipación"
+    ],
+    correct: 0,
+    feedback: "<strong>Art. 3° Ley N° 18.101:</strong> En los contratos de arrendamiento de inmuebles urbanos por tiempo indefinido, el desahucio debe darse con a lo menos <strong>2 meses de anticipación</strong>, contados desde el inicio del período de pago siguiente a la notificación."
+  },
+  {
+    q: "¿Qué es la tácita reconducción en materia de arrendamiento?",
+    opts: [
+      "La renovación automática del contrato de arrendamiento por el solo hecho de continuar el arrendatario en el inmueble con consentimiento tácito del arrendador al vencer el plazo",
+      "La facultad del arrendador de exigir la restitución anticipada del inmueble antes del vencimiento del plazo",
+      "La prórroga legal del contrato por disposición del juez cuando el arrendatario no puede restituir",
+      "El derecho del arrendatario a subarrendar sin necesidad de autorización expresa del arrendador"
+    ],
+    correct: 0,
+    feedback: "<strong>Arts. 1956 y 1957 CC:</strong> La tácita reconducción es la <strong>renovación automática del contrato de arrendamiento</strong> que opera cuando, vencido el plazo, el arrendatario continúa ocupando el bien raíz con el consentimiento tácito del arrendador. En la Ley 18.101 (inmuebles urbanos) la tácita reconducción no opera de la misma forma; el contrato pasa a ser indefinido."
+  },
+  {
+    q: "¿Qué es el mandato en el Código Civil chileno?",
+    opts: [
+      "Un contrato en que una persona confía la gestión de uno o más negocios a otra, que se hace cargo de ellos por cuenta y riesgo de la primera",
+      "Un acto jurídico unilateral por el cual se encomienda a otro la representación legal en juicio",
+      "Un contrato solemne por escritura pública en que se delega la administración de bienes raíces",
+      "Un contrato de trabajo por el cual el mandatario actúa bajo dependencia y subordinación del mandante"
+    ],
+    correct: 0,
+    feedback: "<strong>Art. 2116 CC:</strong> El mandato es un <strong>contrato</strong> en que una persona confía la gestión de uno o más negocios a otra, que se hace cargo de ellos <strong>por cuenta y riesgo</strong> de la primera. Es consensual (art. 2123), y no exige que el mandatario actúe con representación: puede actuar a nombre propio."
+  }
+];
+
+var currentQ = 0, correctCount = 0, errorCount = 0;
+var answered = false, isFirstAttempt = true;
+var timerInterval = null, timeLeft = 30;
+var results = [];
+
+document.getElementById('nav-btn').addEventListener('click', nextQuestion);
+document.getElementById('btn-wa').addEventListener('click', shareWA);
+document.getElementById('btn-retry').addEventListener('click', retryAll);
+
+function shuffleIndices() {
+  var arr = [0,1,2,3];
+  for (var i=3; i>0; i--) {
+    var j = Math.floor(Math.random()*(i+1));
+    var t = arr[i]; arr[i]=arr[j]; arr[j]=t;
+  }
+  return arr;
+}
+
+function loadQuestion(idx) {
+  if (idx >= questions.length) { showResults(); return; }
+  var q = questions[idx];
+  answered = false; isFirstAttempt = true;
+  document.getElementById('q-meta').textContent = 'PREGUNTA '+(idx+1)+' DE '+questions.length;
+  document.getElementById('q-text').textContent = q.q;
+  document.getElementById('feedback-box').className = 'feedback-box';
+  document.getElementById('retry-msg').className = 'retry-msg';
+  document.getElementById('nav-btn').className = 'nav-btn';
+  document.getElementById('prog-counter').textContent = (idx+1)+' / '+questions.length;
+  document.getElementById('prog-fill').style.width = (idx/questions.length*100)+'%';
+
+  var container = document.getElementById('options-container');
+  container.innerHTML = '';
+  var letters = ['A','B','C','D'];
+  var order = shuffleIndices();
+
+  for (var pos=0; pos<4; pos++) {
+    var origIdx = order[pos];
+    var btn = document.createElement('button');
+    btn.className = 'option-btn';
+    btn.setAttribute('type','button');
+    btn.setAttribute('data-orig',''+origIdx);
+    btn.style.webkitAppearance = 'none';
+
+    var ls = document.createElement('span');
+    ls.className = 'opt-letter'; ls.textContent = letters[pos];
+
+    var ts = document.createElement('span');
+    ts.className = 'opt-text'; ts.textContent = q.opts[origIdx];
+
+    var ic = document.createElement('span');
+    ic.className = 'opt-icon';
+    ic.textContent = (origIdx === q.correct) ? '\u2713' : '\u2717';
+
+    btn.appendChild(ls); btn.appendChild(ts); btn.appendChild(ic);
+    (function(b) { b.addEventListener('click', function() { selectOption(b); }); })(btn);
+    container.appendChild(btn);
+  }
+  startTimer();
+}
+
+function selectOption(btn) {
+  if (answered) return;
+  var q = questions[currentQ];
+  var origIdx = parseInt(btn.getAttribute('data-orig'), 10);
+  var isCorrect = (origIdx === q.correct);
+
+  clearInterval(timerInterval);
+  answered = true;
+
+  if (isCorrect) {
+    btn.className = 'option-btn correct';
+    if (isFirstAttempt) { correctCount++; results[currentQ] = true; }
+    else { results[currentQ] = false; }
+    showEmoji('\u2605','#f5c400');
+    document.getElementById('feedback-box').innerHTML = q.feedback;
+    document.getElementById('feedback-box').className = 'feedback-box show';
+    document.getElementById('nav-btn').className = 'nav-btn visible';
+    disableButtons();
+  } else {
+    btn.className = 'option-btn wrong';
+    showEmoji('\u2717','#ff4a6e');
+    if (isFirstAttempt) { errorCount++; isFirstAttempt = false; }
+    results[currentQ] = false;
+    revealCorrect(q.correct);
+    document.getElementById('feedback-box').innerHTML = q.feedback;
+    document.getElementById('feedback-box').className = 'feedback-box show';
+    disableButtons();
+    if (errorCount >= 2) { setTimeout(triggerReset, 1200); }
+    else { document.getElementById('nav-btn').className = 'nav-btn visible'; }
+  }
+}
+
+function revealCorrect(correctOrig) {
+  Array.prototype.forEach.call(document.querySelectorAll('.option-btn'), function(b) {
+    if (parseInt(b.getAttribute('data-orig'),10) === correctOrig) {
+      b.className = 'option-btn reveal';
+    }
+  });
+}
+
+function disableButtons() {
+  Array.prototype.forEach.call(document.querySelectorAll('.option-btn'), function(b) {
+    b.disabled = true;
+    b.style.pointerEvents = 'none';
+  });
+}
+
+function startTimer() {
+  clearInterval(timerInterval);
+  timeLeft = 30; renderTimer();
+  timerInterval = setInterval(function() {
+    timeLeft--; renderTimer();
+    if (timeLeft <= 0) { clearInterval(timerInterval); onTimeout(); }
+  }, 1000);
+}
+
+function renderTimer() {
+  var el = document.getElementById('timer-display');
+  var bar = document.getElementById('timer-bar');
+  el.textContent = timeLeft;
+  bar.style.width = (timeLeft/30*100)+'%';
+  if (timeLeft <= 10) { el.className = 'timer-circle danger'; bar.style.backgroundColor = '#cc1a30'; }
+  else if (timeLeft <= 20) { el.className = 'timer-circle warning'; bar.style.backgroundColor = '#c8922a'; }
+  else { el.className = 'timer-circle'; bar.style.backgroundColor = '#1a6aaa'; }
+}
+
+function onTimeout() {
+  if (answered) return;
+  answered = true;
+  if (isFirstAttempt) { errorCount++; isFirstAttempt = false; }
+  results[currentQ] = false;
+  revealCorrect(questions[currentQ].correct);
+  document.getElementById('feedback-box').innerHTML = questions[currentQ].feedback;
+  document.getElementById('feedback-box').className = 'feedback-box show';
+  disableButtons();
+  if (errorCount >= 2) { setTimeout(triggerReset, 1200); }
+  else { document.getElementById('nav-btn').className = 'nav-btn visible'; }
+}
+
+function triggerReset() {
+  clearInterval(timerInterval);
+  var overlay = document.getElementById('reset-overlay');
+  var bar = document.getElementById('reset-bar');
+  bar.style.webkitTransition = 'none'; bar.style.transition = 'none';
+  bar.style.width = '0%';
+  overlay.className = 'reset-overlay show';
+  setTimeout(function() {
+    bar.style.webkitTransition = 'width 2.5s linear';
+    bar.style.transition = 'width 2.5s linear';
+    bar.style.width = '100%';
+  }, 32);
+  setTimeout(function() {
+    overlay.className = 'reset-overlay';
+    bar.style.webkitTransition = 'none'; bar.style.transition = 'none';
+    bar.style.width = '0%';
+    retryAll();
+  }, 2700);
+}
+
+function nextQuestion() {
+  currentQ++;
+  if (currentQ >= questions.length) { showResults(); }
+  else { loadQuestion(currentQ); }
+}
+
+function showResults() {
+  clearInterval(timerInterval);
+  document.querySelector('.question-wrap').style.display = 'none';
+  document.querySelector('.nav-wrap').style.display = 'none';
+  document.querySelector('.timer-wrap').style.display = 'none';
+  document.querySelector('.progress-wrap').style.display = 'none';
+  var pct = correctCount/questions.length;
+  var stars = pct===1?'\u2605\u2605\u2605':pct>=0.67?'\u2605\u2605\u2606':'\u2605\u2606\u2606';
+  document.getElementById('result-stars').textContent = stars;
+  document.getElementById('result-score').textContent = correctCount+' / '+questions.length;
+  document.getElementById('result-label').textContent = 'respuestas correctas al primer intento';
+  var detail = '';
+  for (var i=0;i<questions.length;i++) {
+    var icon = results[i]?'\u2705':'\u274c';
+    detail += '<div class="result-row"><span class="ri">'+icon+'</span><div><div class="rm">PREGUNTA '+(i+1)+'</div><div>'+questions[i].q.substring(0,80)+'...</div></div></div>';
+  }
+  document.getElementById('result-detail').innerHTML = detail;
+  document.getElementById('results-wrap').className = 'results-wrap show';
+}
+
+function shareWA() {
+  var pct = correctCount/questions.length;
+  var stars = pct===1?'★★★':pct>=0.67?'★★☆':'★☆☆';
+  var msg = '📋 *Quiz Examen de Grado*\n👤 Emerson Retamal · I11\n✅ '+correctCount+'/'+questions.length+' correctas\n'+stars+'\n\n— Programa Osvaldo García';
+  window.open('https://wa.me/?text='+encodeURIComponent(msg));
+}
+
+function retryAll() {
+  currentQ=0; correctCount=0; errorCount=0;
+  answered=false; isFirstAttempt=true; results=[];
+  document.getElementById('results-wrap').className='results-wrap';
+  document.querySelector('.question-wrap').style.display='';
+  document.querySelector('.nav-wrap').style.display='';
+  document.querySelector('.timer-wrap').style.display='';
+  document.querySelector('.progress-wrap').style.display='';
+  document.getElementById('prog-fill').style.width='0%';
+  loadQuestion(0);
+}
+
+function showEmoji(emoji, color) {
+  var el = document.getElementById('big-emoji');
+  el.textContent = emoji; el.style.color = color;
+  el.className = 'big-emoji'; void el.offsetWidth;
+  el.className = 'big-emoji pop';
+  setTimeout(function(){ el.className='big-emoji fade'; }, 500);
+  setTimeout(function(){ el.className='big-emoji'; el.textContent=''; }, 950);
+}
+
+loadQuestion(0);
+</script>
+</body>
+</html>
